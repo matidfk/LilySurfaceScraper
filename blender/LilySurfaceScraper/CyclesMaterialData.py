@@ -98,7 +98,10 @@ class CyclesMaterialData(MaterialData):
         if map_name == "opacity":
             self.material.blend_method = 'BLEND'
         if map_name == "height":
-            self.material.displacement_method = 'BOTH'
+            if bpy.app.version < (5, 0, 0):
+                self.material.cycles.displacement_method = 'BOTH'
+            else:
+                self.material.displacement_method = 'BOTH'
         
         # Save the texture in either the front or back texture dict
         if map_name.endswith("_back"):
@@ -181,7 +184,6 @@ class CyclesMaterialData(MaterialData):
         for map_name, img in self.maps.items():
             if img is None or map_name.split("_")[0] not in __class__.input_tr:
                 continue
-
             self.makeTextureNode(img, map_name)
 
         mixed = self.mixFrontBackDicts()
@@ -200,16 +202,18 @@ class CyclesMaterialData(MaterialData):
                 if name == "diffuse":
                     if not self.principled_node.inputs["Base Color"].is_linked:
                         links.new(node.outputs["Color"], self.principled_node.inputs["Base Color"])
-                elif name == "height":
+                elif name == "height" and not pref.use_normal:
                     displacement_node = nodes.new(type="ShaderNodeDisplacement")
                     displacement_node.inputs[2].default_value = .2
                     links.new(node.outputs["Color"], displacement_node.inputs["Height"])
                     links.new(displacement_node.outputs["Displacement"], self.mat_output.inputs[2])
-                elif name == "normal":
+                elif name == "normal" and pref.use_normal:
                     normal_node = nodes.new(type="ShaderNodeNormalMap")
+                    print(normal_node)
                     links.new(node.outputs["Color"], normal_node.inputs["Color"])
                     links.new(normal_node.outputs["Normal"], self.principled_node.inputs["Normal"])
                 elif name == "normalInvertedY":
+                    print(name)
                     normal_node = nodes.new(type="ShaderNodeNormalMap")
                     separate_node = nodes.new(type="ShaderNodeSeparateRGB")
                     combine_node = nodes.new(type="ShaderNodeCombineRGB")

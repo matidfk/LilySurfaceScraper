@@ -54,6 +54,11 @@ class LilySurfaceScraperPreferences(bpy.types.AddonPreferences):
         default=True,
     )
 
+    use_normal: bpy.props.BoolProperty(
+        name="Use Normal map instead of displacement map",
+        default=False,
+    )
+
     use_ground_hdri: bpy.props.BoolProperty(
         name="Use Ground HDRI",
         default=False,
@@ -99,6 +104,8 @@ class LilySurfaceScraperPreferences(bpy.types.AddonPreferences):
         material.prop(self, "use_ao")
         material.separator()
         material.prop(self, "use_arm")
+        material.separator()
+        material.prop(self, "use_normal")
 
         split2 = split1.split()
 

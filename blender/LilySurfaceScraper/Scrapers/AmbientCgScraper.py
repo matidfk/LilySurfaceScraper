@@ -105,7 +105,7 @@ class AmbientCgScraper(AbstractScraper):
             'disp': 'height',
             # New names
             'Color': 'baseColor',
-            'Normal': 'normalInvertedY',
+            'NormalGL': 'normal',
             'Opacity': 'opacity',
             'Roughness': 'roughness',
             'Metalness': 'metallic',
